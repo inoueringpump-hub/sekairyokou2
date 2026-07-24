@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Trip Simulator Ultra Real</title>
+<style>
+:root{color-scheme:dark;--bg:#06101d;--panel:#0b1f36;--panel2:#102943;--border:#75d3ff36;--text:#eff9ff;--muted:#94aebf;--accent:#55d7ff;--accent2:#a570ff;--good:#6df1b6;--warn:#ffd56a;--danger:#ff7e9d}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI","Noto Sans JP",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{height:100%;display:grid;grid-template-rows:auto 1fr}header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#0a1c31;border-bottom:1px solid var(--border)}
+.brand{display:flex;gap:11px;align-items:center}.logo{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:#55d7ff18;border:1px solid #55d7ff55;font-size:23px}h1{margin:0;font-size:20px}.sub{font-size:10px;color:var(--muted);margin-top:2px}
+.topBtns{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--border);border-radius:10px;padding:8px 11px;background:#ffffff0a;color:var(--text)}.btn:hover{background:#55d7ff13}.btn.primary{border:0;background:linear-gradient(135deg,#25a9d7,#7958e2);font-weight:700}.btn.active{color:var(--accent);border-color:var(--accent)}
+.screen{display:none;height:100%;min-height:0}.screen.active{display:block}#offlineFrame{width:100%;height:100%;border:0}
+.api{height:100%;display:grid;grid-template-columns:minmax(0,1.5fr) 390px;gap:9px;padding:9px;min-height:0}.main{min-height:0;display:grid;grid-template-rows:auto minmax(400px,1fr) 225px;gap:9px}.viewTabs,.sideTabs{display:flex;gap:6px;flex-wrap:wrap}.viewTab,.sideTab{border:1px solid var(--border);border-radius:9px;padding:8px 10px;background:#ffffff08;color:var(--muted)}.viewTab.active,.sideTab.active{color:var(--text);border-color:var(--accent);background:#55d7ff12}
+.view{display:none;position:relative;min-height:0;border:1px solid var(--border);border-radius:16px;background:#010711;overflow:hidden}.view.active{display:block}.view>div.mapFill,.view>gmp-map-3d{width:100%;height:100%;min-height:400px}
+.overlayTitle{position:absolute;z-index:10;left:10px;top:10px;padding:7px 9px;background:#061422df;border:1px solid var(--border);border-radius:9px;font-size:10px}.weatherFx{pointer-events:none;position:absolute;inset:0;z-index:8;overflow:hidden}.rain{position:absolute;width:1px;height:18px;background:#bde9ff99;animation:fall 0.65s linear infinite}.snow{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;animation:fall 2.3s linear infinite}@keyframes fall{from{transform:translateY(-30px) translateX(0)}to{transform:translateY(105vh) translateX(-40px)}}
+.bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:9px;min-height:0}.panel{border:1px solid var(--border);border-radius:15px;background:var(--panel);padding:11px;overflow:auto}.panel h2{font-size:13px;margin:0 0 8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}.field{display:grid;gap:4px}.field.full{grid-column:1/-1}.field label{font-size:9px;color:var(--muted)}.field input,.field select,.field textarea{width:100%;padding:8px;border:1px solid var(--border);border-radius:9px;background:#ffffff09;color:var(--text)}.field textarea{min-height:86px;resize:vertical}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.status{font-size:10px;line-height:1.5;color:#c9efff;background:#55d7ff0c;border-radius:9px;padding:7px;margin-top:7px;white-space:pre-wrap}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.metric{border:1px solid #ffffff13;border-radius:10px;background:#ffffff07;padding:8px}.metric small{display:block;font-size:8px;color:var(--muted)}.metric b{font-size:14px}
+.side{min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto}.pane{display:none}.pane.active{display:block}.list{display:grid;gap:6px;margin-top:7px;max-height:330px;overflow:auto}.item{padding:8px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff06;font-size:10px;line-height:1.45}.badge{display:inline-block;border:1px solid var(--border);padding:3px 6px;border-radius:99px;font-size:8px;color:var(--muted);margin:2px}
+.timeline{display:grid;gap:5px;max-height:330px;overflow:auto}.slot{display:grid;grid-template-columns:48px 1fr auto;gap:7px;align-items:center;padding:7px;border-left:3px solid var(--accent);background:#ffffff06;border-radius:7px}.slot .time{font-size:9px;color:var(--accent)}.slot b{font-size:10px}.slot small{font-size:8px;color:var(--muted)}
+.driveHud,.flightHud{position:absolute;right:12px;bottom:12px;z-index:9;width:250px;background:#061422e5;border:1px solid var(--border);border-radius:13px;padding:10px}.hudTitle{font-size:10px;color:var(--accent);font-weight:700}.hudBig{font-size:25px;font-weight:800;margin:5px 0}.hudGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:9px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:100;background:#000b;display:none;place-items:center;padding:20px}.modal.open{display:grid}.modalCard{width:min(720px,100%);max-height:90vh;overflow:auto;background:#0b1e34;border:1px solid var(--border);border-radius:18px;padding:17px}.note{font-size:10px;color:var(--muted);line-height:1.5}
+@media(max-width:1100px){.api{grid-template-columns:1fr;overflow:auto}.main{min-height:1000px}.side{overflow:visible}}@media(max-width:700px){header{flex-direction:column;align-items:flex-start}.bottom,.grid2{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.api{padding:5px}.view{min-height:450px}}
+</style>
+
+<style id="virtualOsExtraStyle">
+.modeStrip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}.modeChoice{border:1px solid var(--border);border-radius:9px;padding:7px 9px;background:#ffffff08;color:var(--muted)}.modeChoice.active{border-color:var(--good);color:var(--good);background:#6df1b612}
+.lifeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lifeCard{padding:8px;border-radius:10px;background:#ffffff06;border:1px solid #ffffff12}.lifeCard small{display:block;font-size:8px;color:var(--muted)}.lifeCard b{font-size:13px}.bar{height:5px;background:#ffffff12;border-radius:999px;overflow:hidden;margin-top:4px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--good));border-radius:999px}
+.eventBox{border:1px solid #ffcf7055;background:#ffcf700d;padding:9px;border-radius:10px;margin-top:7px}.dangerText{color:var(--danger)}.goodText{color:var(--good)}
+.memoryGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.achievement{padding:8px;border-radius:9px;border:1px solid #ffffff12;background:#ffffff06;font-size:9px}.achievement.unlocked{border-color:#6df1b655;background:#6df1b60d}
+.documentary{white-space:pre-wrap;font-size:10px;line-height:1.55;max-height:330px;overflow:auto;background:#0003;padding:9px;border-radius:9px}
+.hybridBadge{display:inline-block;padding:3px 7px;border-radius:999px;background:#6df1b614;border:1px solid #6df1b644;color:var(--good);font-size:8px}
+@media(max-width:700px){.lifeGrid{grid-template-columns:1fr 1fr}.memoryGrid{grid-template-columns:1fr}}
+</style>
+
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><div class="logo">🌍</div><div><h1>WORLD TRIP SIMULATOR ULTRA REAL</h1><div class="sub">3D都市・Street View・リアル天気・車・飛行・撮影・AI会話</div></div></div>
+<div class="topBtns"><button class="btn active" id="offlineBtn">🎮 Offline</button><button class="btn" id="apiBtn">🔒 Ultra API</button><button class="btn" id="keysBtn">🔐 Keys</button><button class="btn" id="soundBtn">🔊 環境音 OFF</button></div></header>
+
+<section class="screen active" id="offlineScreen"><iframe id="offlineFrame" src="/offline.html"></iframe></section>
+
+<section class="screen" id="apiScreen">
+<div class="api">
+<div class="main">
+  <div class="viewTabs">
+    <button class="viewTab active" data-view="map">2D MAP</button>
+    <button class="viewTab" data-view="3d">3D CITY</button>
+    <button class="viewTab" data-view="street">STREET DRIVE</button>
+    <button class="viewTab" data-view="flight">FLIGHT</button>
+  </div>
+
+  <div class="view active" id="view-map"><div class="overlayTitle">Google Maps / Routes / OSM POI</div><div id="map" class="mapFill"></div><div class="weatherFx" id="weatherFxMap"></div></div>
+  <div class="view" id="view-3d"><div class="overlayTitle">Photorealistic 3D City</div><div id="map3dHost" style="width:100%;height:100%"></div><div class="weatherFx" id="weatherFx3d"></div></div>
+  <div class="view" id="view-street"><div class="overlayTitle">Street View Auto Drive</div><div id="streetview" class="mapFill"></div><div class="weatherFx" id="weatherFxStreet"></div><div class="driveHud"><div class="hudTitle">DRIVE MODE</div><div class="hudBig"><span id="driveSpeed">0</span> km/h</div><div class="hudGrid"><span>燃料 <b id="fuel">100%</b></span><span>航続 <b id="rangeKm">450km</b></span><span>次の地点 <b id="driveNext">--</b></span><span>車高注意 <b>ON</b></span></div></div></div>
+  <div class="view" id="view-flight"><div class="overlayTitle">Flight Simulation</div><canvas id="flightCanvas" class="mapFill"></canvas><div class="flightHud"><div class="hudTitle">FLIGHT MODE</div><div class="hudBig"><span id="altitude">0</span> m</div><div class="hudGrid"><span>速度 <b id="airSpeed">0km/h</b></span><span>フェーズ <b id="flightPhase">搭乗</b></span><span>残距離 <b id="flightRemain">--</b></span><span>ETA <b id="flightEta">--</b></span></div></div></div>
+
+  <div class="bottom">
+    <div class="panel">
+      <h2>リアル移動コントロール</h2>
+      <div class="grid2">
+        <div class="field"><label>出発地</label><input id="origin" value="大阪駅"></div>
+        <div class="field"><label>目的地</label><input id="dest" value="京都駅"></div>
+        <div class="field"><label>移動</label><select id="mode"><option value="DRIVE">車</option><option value="WALK">徒歩</option><option value="BICYCLE">自転車</option><option value="TRANSIT">公共交通</option></select></div>
+        <div class="field"><label>OSM施設</label><select id="poiCat"><option value="fuel">給油所</option><option value="parking">駐車場</option><option value="charging">充電器</option><option value="toilets">トイレ</option><option value="convenience">コンビニ</option><option value="viewpoint">展望台</option><option value="camp">キャンプ場</option></select></div>
+      </div>
+      <div class="row"><button class="btn primary" id="routeBtn">実ルート</button><button class="btn" id="driveBtn">Street自動走行</button><button class="btn" id="poiBtn">無料OSM検索</button><button class="btn" id="weatherBtn">無料天気更新</button><button class="btn" id="threeDBtn">3D都市へ降下</button></div>
+      <div class="status" id="mapStatus">地点をクリックすると現在地が変わります。</div>
+    </div>
+    <div class="panel">
+      <h2>LIVE STATUS</h2>
+      <div class="metrics"><div class="metric"><small>天気</small><b id="weatherVal">--</b></div><div class="metric"><small>気温</small><b id="tempVal">--</b></div><div class="metric"><small>風</small><b id="windVal">--</b></div><div class="metric"><small>日没</small><b id="sunsetVal">--</b></div></div>
+      <div class="metrics" style="margin-top:7px"><div class="metric"><small>PM2.5</small><b id="pm25Val">--</b></div><div class="metric"><small>UV</small><b id="uvVal">--</b></div><div class="metric"><small>混雑</small><b id="crowdVal">--</b></div><div class="metric"><small>満足度</small><b id="satisfactionVal">78%</b></div></div>
+      <div class="metrics" style="margin-top:7px"><div class="metric"><small>距離</small><b id="distanceVal">--</b></div><div class="metric"><small>所要</small><b id="durationVal">--</b></div><div class="metric"><small>遅延</small><b id="delayVal">--</b></div><div class="metric"><small>撮影スコア</small><b id="photoScore">--</b></div></div>
+    </div>
+  </div>
+</div>
+
+<aside class="side">
+
+  <div class="panel">
+    <div class="modeStrip">
+      <button class="modeChoice active" data-sim="LOCAL">🧳 LOCAL</button>
+      <button class="modeChoice" data-sim="LIVE">🌐 LIVE API</button>
+      <button class="modeChoice" data-sim="HYBRID">🧠 HYBRID</button>
+    </div>
+    <div class="status" id="simModeStatus">LOCAL：APIなしの疑似世界。生活・疲労・食事・混雑・トラブルを内部シミュレーションします。</div>
+  </div>
+
+  <div class="panel"><div class="sideTabs"><button class="sideTab active" data-pane="timeline">時間割</button><button class="sideTab" data-pane="life">生活</button><button class="sideTab" data-pane="photo">撮影</button><button class="sideTab" data-pane="vehicle">車両</button><button class="sideTab" data-pane="ai">AI</button><button class="sideTab" data-pane="book">予約</button><button class="sideTab" data-pane="memory">記憶</button></div></div>
+
+  <div class="panel pane active" id="pane-timeline"><h2>15分単位・旅行タイムライン</h2><div class="timeline" id="timeline"></div><div class="row"><button class="btn primary" id="genTimeline">現在地で1日生成</button></div>
+<div class="grid2" style="margin-top:8px">
+  <div class="field"><label>シミュレーション日時</label><input id="simDate" type="date"></div>
+  <div class="field"><label>季節</label><select id="seasonSel"><option>春</option><option selected>夏</option><option>秋</option><option>冬</option></select></div>
+</div>
+<div class="row">
+  <button class="btn" id="advance15">+15分</button>
+  <button class="btn" id="advance60">+1時間</button>
+  <button class="btn" id="pastWeatherBtn">過去天気</button>
+</div>
+<div class="status" id="clockStatus">予定 08:00 / 実績 08:00 / 遅延 0分</div>
+</div>
+
+
+  <div class="panel pane" id="pane-life">
+    <h2>旅行者コンディション</h2>
+    <div class="lifeGrid">
+      <div class="lifeCard"><small>体力</small><b id="lifeEnergy">82%</b><div class="bar"><i id="barEnergy" style="width:82%"></i></div></div>
+      <div class="lifeCard"><small>眠気</small><b id="lifeSleepiness">24%</b><div class="bar"><i id="barSleepiness" style="width:24%"></i></div></div>
+      <div class="lifeCard"><small>空腹</small><b id="lifeHunger">18%</b><div class="bar"><i id="barHunger" style="width:18%"></i></div></div>
+      <div class="lifeCard"><small>水分不足</small><b id="lifeThirst">14%</b><div class="bar"><i id="barThirst" style="width:14%"></i></div></div>
+      <div class="lifeCard"><small>足の疲労</small><b id="lifeFeet">12%</b><div class="bar"><i id="barFeet" style="width:12%"></i></div></div>
+      <div class="lifeCard"><small>時差ボケ</small><b id="lifeJetlag">0%</b><div class="bar"><i id="barJetlag" style="width:0%"></i></div></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div class="field"><label>宿泊タイプ</label><select id="hotelType"><option>ビジネスホテル</option><option>高級ホテル</option><option>ホステル</option><option>車中泊</option><option>キャンプ</option></select></div>
+      <div class="field"><label>睡眠時間</label><select id="sleepHours"><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option></select></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="sleepBtn">😴 睡眠</button>
+      <button class="btn" id="breakfastBtn">🥐 朝食</button>
+      <button class="btn" id="mealBtn">🍜 現地料理</button>
+      <button class="btn" id="waterBtn">🥤 水分補給</button>
+      <button class="btn" id="restBtn">🪑 休憩</button>
+    </div>
+    <div class="status" id="lifeStatus">生活行動が体力・眠気・空腹・水分・満足度に影響します。</div>
+    <div class="eventBox">
+      <b>旅行イベント</b>
+      <div id="localEventText" style="margin-top:5px">現在トラブルなし。</div>
+      <div class="row"><button class="btn" id="randomEventBtn">🎲 イベント発生</button><button class="btn" id="resolveEventBtn">✅ 対応する</button></div>
+    </div>
+  </div>
+
+  <div class="panel pane" id="pane-photo"><h2>撮影旅行モード</h2>
+    <div class="grid2"><div class="field"><label>カメラ</label><select id="cameraSel"><option>EOS R8</option><option>iPhone</option><option>Insta360</option><option>DJI Drone</option></select></div><div class="field"><label>レンズ</label><select id="lensSel"><option>24-105mm</option><option>広角</option><option>望遠</option><option>360°</option></select></div></div>
+    <div class="status" id="photoAdvice">天気を取得すると撮影条件を評価します。</div><div class="row"><button class="btn primary" id="scorePhoto">撮影条件を採点</button></div>
+  </div>
+
+  <div class="panel pane" id="pane-vehicle"><h2>車両プロファイル</h2>
+    <div class="grid2"><div class="field"><label>車両</label><input id="carName" value="MINI JCW"></div><div class="field"><label>燃費 km/L</label><input id="economy" type="number" value="10.8"></div><div class="field"><label>燃料 L</label><input id="tank" type="number" value="44"></div><div class="field"><label>最低地上高</label><select id="clearance"><option value="low">低い</option><option value="normal">普通</option><option value="high">高い</option></select></div></div>
+    <div class="status" id="vehicleStatus">低車高設定では未舗装路・段差に注意を表示します。</div>
+  </div>
+
+  <div class="panel pane" id="pane-ai"><h2>AI旅程 / 現地人物会話</h2>
+    <div class="field"><label>旅行条件</label><textarea id="aiPrompt">大阪発、10日間。絶景撮影を優先し、車と飛行機を組み合わせた旅行を作ってください。</textarea></div><div class="row"><button class="btn primary" id="aiTripBtn">AI旅程</button></div><div class="status" id="aiStatus">OpenAIキー設定で利用可能。</div><div class="list" id="aiList"></div>
+    <hr style="border-color:#ffffff12;margin:12px 0"><div class="grid2"><div class="field"><label>相手</label><select id="npcRole"><option>ホテルスタッフ</option><option>現地ガイド</option><option>駅員</option><option>タクシー運転手</option><option>レストラン店員</option></select></div><div class="field"><label>話しかける</label><input id="npcMsg" value="この辺でおすすめの場所は？"></div></div><div class="row"><button class="btn" id="npcBtn">会話</button></div><div class="status" id="npcReply">--</div>
+  </div>
+
+  <div class="panel pane" id="pane-book"><h2>予約管理</h2>
+    <div class="row"><button class="btn" id="addFlightRes">✈ 航空券</button><button class="btn" id="addHotelRes">🏨 ホテル</button><button class="btn" id="addRestaurantRes">🍽 レストラン</button></div><div class="list" id="reservationList"></div>
+    <h2 style="margin-top:12px">航空便・ホテルAPI</h2><div class="grid2"><div class="field"><label>出発IATA</label><input id="fOrg" value="KIX"></div><div class="field"><label>到着IATA</label><input id="fDst" value="BKK"></div><div class="field"><label>日付</label><input id="fDate" type="date"></div><div class="field"><label>ホテル都市</label><input id="hCity" value="TYO"></div></div><div class="row"><button class="btn" id="flightSearch">航空便</button><button class="btn" id="hotelSearch">ホテル</button></div><div class="list" id="travelApiList"></div>
+  </div>
+
+
+  <div class="panel pane" id="pane-memory">
+    <h2>旅の記憶・実績</h2>
+    <div class="memoryGrid">
+      <div><b style="font-size:10px">訪問記憶</b><div class="list" id="memoryList"></div></div>
+      <div><b style="font-size:10px">実績</b><div class="list" id="achievementList"></div></div>
+    </div>
+    <div class="row"><button class="btn primary" id="finishTripBtn">🎬 旅行終了・ドキュメンタリー生成</button><button class="btn" id="saveLocalBtn">💾 状態保存</button><button class="btn" id="loadLocalBtn">📂 読み込み</button></div>
+    <div class="documentary" id="documentaryText">旅行終了時に、距離・支出・写真・トラブル・満足度から旅行記を生成します。</div>
+  </div>
+
+  <div class="panel"><div class="status" id="poiList">無料API: Open‑Meteo / OpenStreetMap Overpass をキーなしで利用できます。</div></div>
+</aside>
+</div>
+</section>
+</div>
+
+
+<div class="modal" id="passwordModal">
+  <div class="modalCard" style="width:min(460px,100%)">
+    <h2>🔒 APIモード認証</h2>
+    <div class="note">API機能を利用するには6桁のパスワードを入力してください。</div>
+    <div class="field" style="margin-top:12px">
+      <label>6桁パスワード</label>
+      <input id="apiPassword" type="password" inputmode="numeric" maxlength="6"
+             pattern="[0-9]{6}" placeholder="●●●●●●" autocomplete="off"
+             style="font-size:22px;letter-spacing:.35em;text-align:center">
+    </div>
+    <div class="row">
+      <button class="btn primary" id="unlockApiBtn">APIモードを開く</button>
+      <button class="btn" id="cancelPasswordBtn">キャンセル</button>
+    </div>
+    <div class="status" id="passwordStatus">6桁の数字を入力してください。</div>
+  </div>
+</div>
+
+<div class="modal" id="keyModal"><div class="modalCard"><h2>APIキー</h2><div class="note">Googleキーだけでも2D地図・3D都市・Street View・Routesが使えます。Open‑MeteoとOSMはキー不要です。</div>
+<div class="grid2" style="margin-top:10px"><div class="field full"><label>Google Maps Platform Key</label><input type="password" id="gKey"></div><div class="field full"><label>OpenAI Key</label><input type="password" id="oKey"></div><div class="field"><label>Amadeus Client ID</label><input type="password" id="aId"></div><div class="field"><label>Amadeus Secret</label><input type="password" id="aSecret"></div></div>
+<div class="row"><button class="btn primary" id="saveKeys">設定して起動</button><button class="btn" id="closeKeys">閉じる</button></div><div class="status" id="keyStatus">キーはサーバー終了時に消えます。</div></div></div>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let map,panorama,geocoder,elevationService,map3d,current={lat:34.7025,lng:135.4959},routePath=[],driveTimer=null,driveIndex=0,driveDistance=0,weatherData=null,soundOn=false,audioCtx,ambientNode,reservations=[],routeLines=[],poiMarkers=[];
+
+function screen(mode){$("offlineScreen").classList.toggle("active",mode==="off");$("apiScreen").classList.toggle("active",mode==="api");$("offlineBtn").classList.toggle("active",mode==="off");$("apiBtn").classList.toggle("active",mode==="api")}
+let apiUnlocked=false;
+let pendingApiAction="mode";
+
+function openPasswordGate(action="mode"){
+  pendingApiAction=action;
+  $("apiPassword").value="";
+  $("passwordStatus").textContent="6桁の数字を入力してください。";
+  $("passwordModal").classList.add("open");
+  setTimeout(()=>$("apiPassword").focus(),80);
+}
+
+async function enterApiMode(){
+  screen("api");
+  let s=await fetch("/api/status").then(r=>r.json());
+  if(!s.configured.google_maps_key){
+    $("keyModal").classList.add("open");
+  }else{
+    loadMaps();
+  }
+}
+
+$("offlineBtn").onclick=()=>screen("off");
+$("apiBtn").onclick=async()=>{
+  if(!apiUnlocked){
+    openPasswordGate("mode");
+    return;
+  }
+  await enterApiMode();
+};
+
+$("keysBtn").onclick=()=>{
+  if(!apiUnlocked){
+    openPasswordGate("keys");
+    return;
+  }
+  $("keyModal").classList.add("open");
+};
+
+$("closeKeys").onclick=()=>$("keyModal").classList.remove("open");
+
+$("cancelPasswordBtn").onclick=()=>{
+  $("passwordModal").classList.remove("open");
+};
+
+async function unlockApi(){
+  const value=$("apiPassword").value.trim();
+  if(!/^\d{6}$/.test(value)){
+    $("passwordStatus").textContent="6桁の数字を入力してください。";
+    return;
+  }
+  if(value!=="100000"){
+    $("passwordStatus").textContent="パスワードが違います。";
+    $("apiPassword").select();
+    return;
+  }
+
+  apiUnlocked=true;
+  $("passwordModal").classList.remove("open");
+
+  if(pendingApiAction==="keys"){
+    $("keyModal").classList.add("open");
+  }else{
+    await enterApiMode();
+  }
+}
+
+$("unlockApiBtn").onclick=unlockApi;
+$("apiPassword").addEventListener("keydown",e=>{
+  if(e.key==="Enter") unlockApi();
+});
+$("apiPassword").addEventListener("input",e=>{
+  e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);
+});
+$("saveKeys").onclick=async()=>{let d=await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({google_maps_key:$("gKey").value,openai_key:$("oKey").value,amadeus_client_id:$("aId").value,amadeus_client_secret:$("aSecret").value})}).then(r=>r.json());$("keyStatus").textContent=d.ok?"設定しました":d.error;if(d.ok){$("keyModal").classList.remove("open");screen("api");loadMaps()}};
+
+document.querySelectorAll(".viewTab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".viewTab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("view-"+b.dataset.view).classList.add("active")});
+document.querySelectorAll(".sideTab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".sideTab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".pane").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("pane-"+b.dataset.pane).classList.add("active")});
+
+async function loadMaps(){if(window.google?.maps){initMaps();return}let d=await fetch("/api/google-key").then(r=>r.json());if(!d.key)return;await new Promise((res,rej)=>{window.initUltraMaps=res;let s=document.createElement("script");s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(d.key)}&libraries=places,geometry,maps3d&language=ja&loading=async&callback=initUltraMaps`;s.async=true;s.onerror=rej;document.head.appendChild(s)});initMaps()}
+async function initMaps(){if(map)return;map=new google.maps.Map($("map"),{center:current,zoom:12,mapTypeId:"roadmap",streetViewControl:true});panorama=new google.maps.StreetViewPanorama($("streetview"),{position:current,pov:{heading:0,pitch:0},zoom:1});geocoder=new google.maps.Geocoder();elevationService=new google.maps.ElevationService();map.addListener("click",e=>{current={lat:e.latLng.lat(),lng:e.latLng.lng()};panorama.setPosition(current);map.panTo(current);updateWeather()});await init3D();updateWeather()}
+async function init3D(){try{const {Map3DElement}=await google.maps.importLibrary("maps3d");map3d=new Map3DElement({center:{lat:current.lat,lng:current.lng,altitude:300},range:2600,tilt:67.5,heading:0,mode:"HYBRID"});$("map3dHost").innerHTML="";$("map3dHost").append(map3d)}catch(e){$("map3dHost").innerHTML=`<div class="status">3D Maps初期化エラー: ${esc(e.message)}</div>`}}
+async function geocode(t){let r=await geocoder.geocode({address:t});if(!r.results.length)throw Error("地点が見つかりません");let p=r.results[0].geometry.location;return{lat:p.lat(),lng:p.lng(),name:r.results[0].formatted_address}}
+function clearRoute(){routeLines.forEach(x=>x.setMap(null));routeLines=[]}
+$("routeBtn").onclick=async()=>{try{$("mapStatus").textContent="ルート計算中...";let[o,d]=await Promise.all([geocode($("origin").value),geocode($("dest").value)]);let mode=$("mode").value;let data=await fetch("/api/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({origin:{latitude:o.lat,longitude:o.lng},destination:{latitude:d.lat,longitude:d.lng},travelMode:mode})}).then(r=>r.json());if(data.error)throw Error(data.error);clearRoute();let r=data.routes?.[0];routePath=google.maps.geometry.encoding.decodePath(r.polyline.encodedPolyline);let bounds=new google.maps.LatLngBounds();routePath.forEach(p=>bounds.extend(p));routeLines.push(new google.maps.Polyline({map,path:routePath,strokeWeight:6,strokeOpacity:.9}));map.fitBounds(bounds);driveDistance=(r.distanceMeters||0)/1000;$("distanceVal").textContent=driveDistance.toFixed(1)+"km";$("durationVal").textContent=r.duration||"--";let staticSec=parseDuration(r.staticDuration),liveSec=parseDuration(r.duration);$("delayVal").textContent=(liveSec&&staticSec)?Math.max(0,Math.round((liveSec-staticSec)/60))+"分":"--";current=d;panorama.setPosition(d);updateWeather();calcVehicle();$("mapStatus").textContent=`${driveDistance.toFixed(1)}km / ${r.duration}`;}catch(e){$("mapStatus").textContent=e.message}};
+function parseDuration(s){return s?Number(String(s).replace("s","")):0}
+
+$("threeDBtn").onclick=async()=>{let p=await geocode($("dest").value);current=p;if(map3d){map3d.center={lat:p.lat,lng:p.lng,altitude:80};map3d.range=1800;map3d.tilt=70;map3d.heading=25}document.querySelector('[data-view="3d"]').click();updateWeather()};
+
+$("driveBtn").onclick=()=>{if(!routePath.length){$("mapStatus").textContent="先に実ルートを検索してください";return}document.querySelector('[data-view="street"]').click();if(driveTimer){clearInterval(driveTimer);driveTimer=null;$("driveSpeed").textContent="0";return}driveIndex=0;let step=Math.max(1,Math.floor(routePath.length/55));driveTimer=setInterval(()=>{if(driveIndex>=routePath.length){clearInterval(driveTimer);driveTimer=null;$("driveSpeed").textContent="0";return}let p=routePath[driveIndex],next=routePath[Math.min(routePath.length-1,driveIndex+step)];let heading=google.maps.geometry.spherical.computeHeading(p,next);panorama.setPosition(p);panorama.setPov({heading,pitch:0});$("driveSpeed").textContent=Math.round(35+Math.random()*35);$("driveNext").textContent=`${Math.round((routePath.length-driveIndex)/step)}区間`;driveIndex+=step;},900)};
+
+async function updateWeather(){try{let d=await fetch(`/api/weather?lat=${current.lat}&lng=${current.lng}`).then(r=>r.json());weatherData=d;let c=d.current||{};$("tempVal").textContent=Math.round(c.temperature_2m??0)+"℃";$("windVal").textContent=Math.round(c.wind_speed_10m??0)+"km/h";$("sunsetVal").textContent=d.daily?.sunset?.[0]?.slice(11,16)||"--";$("weatherVal").textContent=weatherLabel(c.weather_code);applyWeatherFx(c);calcPhoto()}catch(e){$("weatherVal").textContent="取得失敗"}}
+$("weatherBtn").onclick=updateWeather;
+function weatherLabel(code){if(code==null)return"--";if(code===0)return"快晴";if(code<=3)return"曇り";if(code>=71&&code<=77)return"雪";if(code>=95)return"雷";if(code>=51&&code<=67)return"雨";if(code>=80&&code<=82)return"にわか雨";return"変化あり"}
+function applyWeatherFx(c){let type=(c.snowfall>0)?"snow":((c.rain>0||c.showers>0||c.precipitation>0)?"rain":"");["weatherFxMap","weatherFx3d","weatherFxStreet"].forEach(id=>{let el=$(id);el.innerHTML="";if(!type)return;for(let i=0;i<45;i++){let x=document.createElement("i");x.className=type;x.style.left=Math.random()*100+"%";x.style.animationDelay=(-Math.random()*2)+"s";x.style.opacity=.25+Math.random()*.65;el.appendChild(x)}})}
+
+$("poiBtn").onclick=async()=>{let cat=$("poiCat").value;let d=await fetch(`/api/osm-poi?lat=${current.lat}&lng=${current.lng}&category=${cat}&radius=5000`).then(r=>r.json());poiMarkers.forEach(m=>m.setMap(null));poiMarkers=[];let els=d.elements||[];$("poiList").textContent=`OSM: ${els.length}件取得`;els.slice(0,30).forEach((x,i)=>{let lat=x.lat??x.center?.lat,lng=x.lon??x.center?.lon;if(lat==null)return;let m=new google.maps.Marker({map,position:{lat,lng},label:String(i+1),title:x.tags?.name||cat});poiMarkers.push(m)})};
+
+function calcVehicle(){let econ=Number($("economy").value)||10.8,tank=Number($("tank").value)||44;let need=driveDistance/econ,remain=Math.max(0,tank-need),pct=Math.round(remain/tank*100);$("fuel").textContent=pct+"%";$("rangeKm").textContent=Math.round(remain*econ)+"km";let msg=`想定消費 ${need.toFixed(1)}L / 残燃料 ${remain.toFixed(1)}L。`;if($("clearance").value==="low")msg+=" 低車高：未舗装路・急勾配・駐車場入口に注意。";$("vehicleStatus").textContent=msg}
+["economy","tank","clearance"].forEach(id=>$(id).onchange=calcVehicle);
+
+function calcPhoto(){let c=weatherData?.current||{},score=82;score-=Math.min(25,(c.cloud_cover??0)*.12);score-=Math.min(15,(c.wind_speed_10m??0)*.5);if((c.precipitation??0)>0)score-=12;let hour=new Date().getHours();if(hour<8||hour>16)score+=8;score=Math.max(35,Math.min(99,Math.round(score)));$("photoScore").textContent=score+"点";$("photoAdvice").textContent=`${$("cameraSel").value} + ${$("lensSel").value}：現在の撮影適性 ${score}点。風 ${Math.round(c.wind_speed_10m??0)}km/h、雲量 ${Math.round(c.cloud_cover??0)}%。${score>85?"ゴールデンアワーを狙う価値大。":"天候・時間帯を変えると改善余地あり。"}`}
+$("scorePhoto").onclick=calcPhoto;
+
+$("genTimeline").onclick=()=>{let start=8*60,acts=["朝食・出発準備","移動","主要観光地","撮影・散策","昼食","次の観光地へ移動","街歩き","カフェ休憩","夕景撮影","夕食","ホテルへ移動"];let html="";acts.forEach((a,i)=>{let mins=start+i*60,hh=String(Math.floor(mins/60)).padStart(2,"0"),mm=String(mins%60).padStart(2,"0");html+=`<div class="slot"><div class="time">${hh}:${mm}</div><div><b>${a}</b><br><small>${i===8?"日没時刻と天候を確認":"予定遅延は後続工程に反映可能"}</small></div><span class="badge">${i%3===0?"予約推奨":"自由"}</span></div>`});$("timeline").innerHTML=html};
+$("genTimeline").click();
+
+$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 環境音 ON":"🔊 環境音 OFF";if(soundOn)startAmbient();else stopAmbient()};
+function startAmbient(){audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();stopAmbient();let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.value=55;gain.gain.value=.02;osc.connect(gain).connect(audioCtx.destination);osc.start();ambientNode={osc,gain}}
+function stopAmbient(){try{ambientNode?.osc.stop()}catch{}ambientNode=null}
+
+$("aiTripBtn").onclick=async()=>{try{$("aiStatus").textContent="AI生成中...";let d=await fetch("/api/ai-itinerary",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:$("aiPrompt").value})}).then(r=>r.json());if(!d.ok)throw Error(d.error);$("aiStatus").textContent=d.result.summary||"生成完了";$("aiList").innerHTML=(d.result.itinerary||[]).map(x=>`<div class="item"><b>DAY ${esc(x.day)} ${esc(x.start_time)}-${esc(x.end_time)} ${esc(x.city)}</b><br>${esc(x.activity)}<br>${esc(x.transport)} / ¥${Number(x.estimated_cost_jpy||0).toLocaleString()}<br><span class="badge">${x.reservation_required?"予約必要":"予約不要"}</span> ${esc(x.photo_tip||"")}</div>`).join("")}catch(e){$("aiStatus").textContent=e.message}};
+$("npcBtn").onclick=async()=>{try{$("npcReply").textContent="返答中...";let d=await fetch("/api/npc-chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:$("npcRole").value,location:$("dest").value,message:$("npcMsg").value})}).then(r=>r.json());$("npcReply").textContent=d.reply||d.error}catch(e){$("npcReply").textContent=e.message}};
+
+function addRes(type){reservations.push({type,name:type==="航空券"?`${$("fOrg").value}→${$("fDst").value}`:type==="ホテル"?$("hCity").value+" ホテル":"現地レストラン",status:"予約済"});renderRes()}function renderRes(){$("reservationList").innerHTML=reservations.length?reservations.map(x=>`<div class="item"><b>${x.type}</b> ${esc(x.name)}<br><span class="badge">✅ ${x.status}</span></div>`).join(""):'<div class="item">予約はまだありません。</div>'}
+$("addFlightRes").onclick=()=>addRes("航空券");$("addHotelRes").onclick=()=>addRes("ホテル");$("addRestaurantRes").onclick=()=>addRes("レストラン");renderRes();
+
+$("flightSearch").onclick=async()=>{let q=new URLSearchParams({origin:$("fOrg").value,destination:$("fDst").value,date:$("fDate").value,adults:"1",max:"6"});let d=await fetch("/api/flights?"+q).then(r=>r.json());$("travelApiList").innerHTML=d.error?`<div class="item">${esc(d.error)}</div>`:(d.data||[]).map(x=>{let s=x.itineraries?.[0]?.segments||[];return`<div class="item"><b>${esc(s[0]?.departure?.iataCode)}→${esc(s.at(-1)?.arrival?.iataCode)}</b><br>${esc(x.itineraries?.[0]?.duration)} / ${s.length-1}乗継 / ${esc(x.price?.total)} JPY</div>`}).join("")};
+$("hotelSearch").onclick=async()=>{let d=await fetch("/api/hotels?city="+encodeURIComponent($("hCity").value)).then(r=>r.json());$("travelApiList").innerHTML=d.error?`<div class="item">${esc(d.error)}</div>`:(d.data||[]).slice(0,25).map(x=>`<div class="item"><b>${esc(x.name)}</b><br>${esc(x.hotelId)} / ${Number(x.geoCode?.latitude||0).toFixed(3)}, ${Number(x.geoCode?.longitude||0).toFixed(3)}</div>`).join("")};
+
+function flightLoop(){let c=$("flightCanvas"),x=c.getContext("2d"),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(c.width!==r.width*dpr){c.width=r.width*dpr;c.height=r.height*dpr;x.setTransform(dpr,0,0,dpr,0,0)}let t=(Date.now()/1000)%60/60;x.fillStyle="#020711";x.fillRect(0,0,r.width,r.height);for(let i=0;i<120;i++){let px=(i*83)%r.width,py=(i*47)%r.height;x.fillStyle="#cce7ff";x.fillRect(px,py,1,1)}x.strokeStyle="#58d7ff";x.lineWidth=2;x.beginPath();x.arc(r.width/2,r.height/2,r.height*.28,0,Math.PI*2);x.stroke();x.fillStyle="#6df1b6";x.beginPath();x.arc(r.width*.2+t*r.width*.6,r.height*.5-Math.sin(t*Math.PI)*80,6,0,7);x.fill();let p=t<.12?"離陸":t<.25?"上昇":t<.75?"巡航":t<.9?"降下":"着陸";$("flightPhase").textContent=p;$("altitude").textContent=p==="巡航"?Math.round(10200+Math.sin(Date.now()/1000)*300):Math.round(Math.sin(Math.min(1,t*2)*Math.PI/2)*10500);$("airSpeed").textContent=p==="巡航"?"890km/h":Math.round(180+Math.sin(Math.min(1,t*2)*Math.PI/2)*650)+"km/h";$("flightRemain").textContent=Math.max(0,Math.round((1-t)*5200))+"km";$("flightEta").textContent=Math.round((1-t)*7)+"h";requestAnimationFrame(flightLoop)}flightLoop();
+
+let tomorrow=new Date(Date.now()+86400000);$("fDate").value=tomorrow.toISOString().slice(0,10);
+</script>
+
+<script id="virtualOsEngine">
+const SIM = {
+  mode:"LOCAL", minute:480, delay:0, day:1, budget:500000, spent:0, distance:0,
+  energy:82, sleepiness:24, hunger:18, thirst:14, feet:12, jetlag:0, satisfaction:78,
+  crowd:25, memories:[], events:[], photos:0, countries:new Set(["日本"]), season:"夏"
+};
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const fmtTime=m=>`${String(Math.floor((m%1440)/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const eventPool=[
+  {t:"電車を1本乗り過ごしました。",d:12,s:-2,c:0},
+  {t:"突然の強い雨。屋外予定の見直しが必要です。",d:20,s:-4,c:1200},
+  {t:"ホテルで無料アップグレード！",d:0,s:8,c:0},
+  {t:"カメラのバッテリー残量が少なくなりました。",d:5,s:-2,c:0},
+  {t:"人気観光地が非常に混雑しています。",d:25,s:-3,c:0},
+  {t:"地元のお祭りに偶然遭遇しました。",d:18,s:9,c:2500},
+  {t:"駐車場が満車で別の駐車場へ移動。",d:15,s:-2,c:800},
+  {t:"現地の人に穴場スポットを教えてもらいました。",d:8,s:7,c:0}
+];
+
+function renderLife(){
+  const pairs=[["Energy",SIM.energy],["Sleepiness",SIM.sleepiness],["Hunger",SIM.hunger],["Thirst",SIM.thirst],["Feet",SIM.feet],["Jetlag",SIM.jetlag]];
+  for(const [n,v] of pairs){let b=$("life"+n),bar=$("bar"+n);if(b)b.textContent=Math.round(v)+"%";if(bar)bar.style.width=clamp(v)+"%";}
+  if($("satisfactionVal"))$("satisfactionVal").textContent=Math.round(SIM.satisfaction)+"%";
+  if($("crowdVal"))$("crowdVal").textContent=SIM.crowd<30?"空いている":SIM.crowd<55?"やや混雑":SIM.crowd<80?"混雑":"非常に混雑";
+  if($("clockStatus"))$("clockStatus").textContent=`DAY ${SIM.day} / 予定 ${fmtTime(SIM.minute-SIM.delay)} / 実績 ${fmtTime(SIM.minute)} / 遅延 ${SIM.delay}分 / 支出 ¥${SIM.spent.toLocaleString()}`;
+}
+function advanceMinutes(mins, reason="移動"){
+  SIM.minute+=mins; while(SIM.minute>=1440){SIM.minute-=1440;SIM.day++}
+  SIM.hunger=clamp(SIM.hunger+mins*.055);SIM.thirst=clamp(SIM.thirst+mins*.07);SIM.sleepiness=clamp(SIM.sleepiness+mins*.035);
+  SIM.energy=clamp(SIM.energy-mins*.025);SIM.feet=clamp(SIM.feet+(reason==="徒歩"?mins*.08:mins*.015));
+  SIM.crowd=clamp(28+35*Math.sin((SIM.minute-420)/1440*Math.PI*2)+Math.random()*18);
+  if(Math.random()<Math.min(.18,mins/500))triggerEvent();
+  renderLife();
+}
+function lifeAction(kind){
+  if(kind==="sleep"){let h=Number($("sleepHours")?.value||7);SIM.energy=clamp(SIM.energy+35+h*4);SIM.sleepiness=clamp(SIM.sleepiness-50-h*4);SIM.hunger=clamp(SIM.hunger+20);SIM.jetlag=clamp(SIM.jetlag-12);advanceMinutes(h*60,"睡眠");SIM.spent+=({高級ホテル:28000,ビジネスホテル:9000,ホステル:4500,車中泊:800,キャンプ:1800}[$("hotelType")?.value]||9000);$("lifeStatus").textContent=`${h}時間睡眠。翌日のコンディションを更新しました。`}
+  if(kind==="breakfast"){SIM.hunger=clamp(SIM.hunger-35);SIM.energy=clamp(SIM.energy+8);SIM.satisfaction=clamp(SIM.satisfaction+3);SIM.spent+=1200;advanceMinutes(35,"食事");$("lifeStatus").textContent="朝食をとりました。"}
+  if(kind==="meal"){SIM.hunger=clamp(SIM.hunger-60);SIM.energy=clamp(SIM.energy+12);SIM.satisfaction=clamp(SIM.satisfaction+7);SIM.spent+=2800;advanceMinutes(55,"食事");$("lifeStatus").textContent="現地料理を楽しみました。"}
+  if(kind==="water"){SIM.thirst=clamp(SIM.thirst-55);SIM.energy=clamp(SIM.energy+3);SIM.spent+=180;advanceMinutes(5,"休憩");$("lifeStatus").textContent="水分補給しました。"}
+  if(kind==="rest"){SIM.energy=clamp(SIM.energy+12);SIM.feet=clamp(SIM.feet-22);SIM.sleepiness=clamp(SIM.sleepiness-8);advanceMinutes(25,"休憩");$("lifeStatus").textContent="25分休憩しました。"}
+  renderLife();
+}
+function triggerEvent(){
+  const e=eventPool[Math.floor(Math.random()*eventPool.length)];SIM.events.push({...e,day:SIM.day,time:fmtTime(SIM.minute)});SIM.delay+=e.d;SIM.satisfaction=clamp(SIM.satisfaction+e.s);SIM.spent+=e.c;$("localEventText").innerHTML=`<span class="${e.s>=0?"goodText":"dangerText"}">${esc(e.t)}</span><br>遅延 ${e.d}分 / 支出 ¥${e.c.toLocaleString()}`;renderLife()
+}
+function resolveEvent(){SIM.delay=Math.max(0,SIM.delay-10);SIM.energy=clamp(SIM.energy-3);SIM.satisfaction=clamp(SIM.satisfaction+1);$("localEventText").textContent="対応完了。遅延を一部回復しました。";renderLife()}
+function remember(place,kind="訪問"){let key=`DAY ${SIM.day} ${fmtTime(SIM.minute)} — ${place} (${kind})`;if(!SIM.memories.includes(key))SIM.memories.unshift(key);renderMemory()}
+function renderMemory(){
+  $("memoryList").innerHTML=(SIM.memories.length?SIM.memories.slice(0,20):["まだ記憶がありません。"]).map(x=>`<div class="item">${esc(x)}</div>`).join("");
+  const ach=[
+    ["最初の一歩",SIM.memories.length>=1],["旅慣れ",SIM.memories.length>=5],["長距離旅行者",SIM.distance>=500],["1000km走破",SIM.distance>=1000],
+    ["トラブル対応王",SIM.events.length>=5],["グルメ旅",SIM.spent>=15000],["満足度90",SIM.satisfaction>=90]
+  ];
+  $("achievementList").innerHTML=ach.map(([n,u])=>`<div class="achievement ${u?"unlocked":""}">${u?"🏆":"🔒"} ${n}</div>`).join("");
+}
+function setSimMode(mode){
+  SIM.mode=mode;document.querySelectorAll(".modeChoice").forEach(b=>b.classList.toggle("active",b.dataset.sim===mode));
+  const msg={LOCAL:"LOCAL：APIなしの疑似世界。生活・疲労・食事・混雑・トラブルを内部シミュレーションします。",
+    LIVE:"LIVE API：現実の天気・道路・街情報を優先して表示します。",
+    HYBRID:"HYBRID：現実の天気・交通を使いながら、疲労・食事・イベントなどゲーム状態も進行します。"}[mode];
+  $("simModeStatus").innerHTML=`<span class="hybridBadge">${mode}</span> ${msg}`;
+  if(mode!=="LOCAL"){try{updateWeather();updateAirQuality()}catch{}}
+}
+document.querySelectorAll(".modeChoice").forEach(b=>b.onclick=()=>setSimMode(b.dataset.sim));
+
+async function updateAirQuality(){
+  try{let d=await fetch(`/api/air-quality?lat=${current.lat}&lng=${current.lng}`).then(r=>r.json());$("pm25Val").textContent=d.current?.pm2_5!=null?Math.round(d.current.pm2_5)+"µg":"--";$("uvVal").textContent=d.current?.uv_index!=null?Number(d.current.uv_index).toFixed(1):"--"}catch{}
+}
+async function loadPastWeather(){
+  try{let date=$("simDate").value;if(!date)return;let d=await fetch(`/api/history-weather?lat=${current.lat}&lng=${current.lng}&date=${date}`).then(r=>r.json());let temps=d.hourly?.temperature_2m||[];let avg=temps.length?temps.reduce((a,b)=>a+(b||0),0)/temps.length:0;$("clockStatus").textContent+=` / 過去天気 ${date}: 平均 ${avg.toFixed(1)}℃`; }catch(e){$("clockStatus").textContent+=" / 過去天気取得失敗"}
+}
+function makeDocumentary(){
+  const text=`WORLD TRIP DOCUMENTARY\n\nDAY ${SIM.day}、旅は続いた。\n総移動距離: ${SIM.distance.toFixed(1)} km\n総支出: ¥${SIM.spent.toLocaleString()}\n満足度: ${Math.round(SIM.satisfaction)}%\nトラブル発生: ${SIM.events.length}件\n旅の記憶: ${SIM.memories.length}件\n\n印象的な出来事:\n${SIM.events.slice(-5).map(e=>`・DAY ${e.day} ${e.time} ${e.t}`).join("\n")||"・大きなトラブルなく旅を楽しんだ。"}\n\n最後のコンディション:\n体力 ${Math.round(SIM.energy)}% / 眠気 ${Math.round(SIM.sleepiness)}% / 空腹 ${Math.round(SIM.hunger)}% / 時差ボケ ${Math.round(SIM.jetlag)}%\n\nこの旅の評価: ${SIM.satisfaction>=90?"忘れられない最高の旅":SIM.satisfaction>=75?"とても満足できる旅":SIM.satisfaction>=60?"波乱も含めて思い出深い旅":"次回は余裕ある旅程が必要"}`;
+  $("documentaryText").textContent=text;
+}
+function saveSim(){localStorage.setItem("worldTripVirtualOS",JSON.stringify({...SIM,countries:[...SIM.countries]}));$("documentaryText").textContent="状態をブラウザに保存しました。"}
+function loadSim(){let raw=localStorage.getItem("worldTripVirtualOS");if(!raw)return;let d=JSON.parse(raw);Object.assign(SIM,d);SIM.countries=new Set(d.countries||[]);renderLife();renderMemory();setSimMode(SIM.mode||"LOCAL");$("documentaryText").textContent="保存データを読み込みました。"}
+$("sleepBtn").onclick=()=>lifeAction("sleep");$("breakfastBtn").onclick=()=>lifeAction("breakfast");$("mealBtn").onclick=()=>lifeAction("meal");$("waterBtn").onclick=()=>lifeAction("water");$("restBtn").onclick=()=>lifeAction("rest");
+$("randomEventBtn").onclick=triggerEvent;$("resolveEventBtn").onclick=resolveEvent;$("advance15").onclick=()=>advanceMinutes(15,"観光");$("advance60").onclick=()=>advanceMinutes(60,"観光");
+$("pastWeatherBtn").onclick=loadPastWeather;$("finishTripBtn").onclick=makeDocumentary;$("saveLocalBtn").onclick=saveSim;$("loadLocalBtn").onclick=loadSim;
+const today2=new Date();if($("simDate"))$("simDate").value=today2.toISOString().slice(0,10);
+if($("seasonSel"))$("seasonSel").onchange=e=>{SIM.season=e.target.value;$("clockStatus").textContent+=` / 季節 ${SIM.season}`};
+const oldRouteBtn=$("routeBtn").onclick;
+$("routeBtn").onclick=async()=>{await oldRouteBtn?.();SIM.distance=driveDistance||SIM.distance;remember($("dest").value,"移動");if(SIM.mode==="HYBRID")advanceMinutes(Math.max(15,Math.round(parseDuration($("durationVal").textContent)/60)||45),$("mode").value==="WALK"?"徒歩":"移動");renderMemory();updateAirQuality()};
+const oldWeatherBtn=$("weatherBtn").onclick;$("weatherBtn").onclick=async()=>{await oldWeatherBtn?.();updateAirQuality()};
+renderLife();renderMemory();setSimMode("LOCAL");
+</script>
+
+</body></html>
